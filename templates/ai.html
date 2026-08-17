@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SmartWarehouse AI | AI Center</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #07111f;
+    --card: #0d1a2b;
+    --card2: #101f33;
+    --border: #223651;
+    --text: #f1f5f9;
+    --muted: #8fa1b8;
+
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+}
+
+body {
+    min-height: 100vh;
+
+    font-family:
+        Inter,
+        "Segoe UI",
+        Arial,
+        sans-serif;
+
+    color: var(--text);
+
+    background:
+        radial-gradient(
+            circle at 85% 0%,
+            rgba(59,130,246,.15),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 0% 80%,
+            rgba(139,92,246,.09),
+            transparent 30%
+        ),
+        linear-gradient(
+            135deg,
+            #07111f,
+            #040a12
+        );
+}
+
+
+/* =========================================================
+   TOP BAR
+========================================================= */
+
+.topbar {
+
+    position: fixed;
+
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 72px;
+
+    z-index: 1000;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 32px;
+
+    background:
+        rgba(4,10,18,.96);
+
+    backdrop-filter:
+        blur(18px);
+
+    border-bottom:
+        1px solid var(--border);
+}
+
+
+.brand {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+}
+
+
+.brand-icon {
+
+    width: 44px;
+    height: 44px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    font-size: 21px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #7c3aed
+        );
+
+    box-shadow:
+        0 8px 25px
+        rgba(59,130,246,.2);
+}
+
+
+.brand-title {
+
+    font-size: 18px;
+
+    font-weight: 850;
+}
+
+
+.brand-title span {
+
+    color: #60a5fa;
+
+}
+
+
+.brand-subtitle {
+
+    margin-top: 3px;
+
+    color: #71839a;
+
+    font-size: 9px;
+
+    letter-spacing: 1.4px;
+
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   MENU
+========================================================= */
+
+.menu-wrapper {
+
+    position: relative;
+
+}
+
+
+.menu-button {
+
+    width: 45px;
+    height: 45px;
+
+    border-radius: 12px;
+
+    border:
+        1px solid var(--border);
+
+    background:
+        rgba(255,255,255,.035);
+
+    color: white;
+
+    font-size: 25px;
+
+    cursor: pointer;
+
+}
+
+
+.menu-button:hover {
+
+    background:
+        rgba(59,130,246,.15);
+
+}
+
+
+.navigation-menu {
+
+    position: absolute;
+
+    right: 0;
+
+    top: 56px;
+
+    width: 235px;
+
+    padding: 8px;
+
+    border-radius: 14px;
+
+    background:
+        rgba(10,24,40,.98);
+
+    border:
+        1px solid var(--border);
+
+    box-shadow:
+        0 25px 70px
+        rgba(0,0,0,.55);
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    transform:
+        translateY(-8px)
+        scale(.97);
+
+    transition: .2s;
+
+}
+
+
+.navigation-menu.show {
+
+    opacity: 1;
+
+    visibility: visible;
+
+    transform:
+        translateY(0)
+        scale(1);
+
+}
+
+
+.menu-heading {
+
+    padding:
+        9px
+        11px
+        7px;
+
+    color: #647890;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.2px;
+
+    text-transform: uppercase;
+
+}
+
+
+.menu-link {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    width: 100%;
+
+    padding:
+        11px
+        12px;
+
+    margin: 2px 0;
+
+    border-radius: 9px;
+
+    text-decoration: none;
+
+    color: #cbd5e1;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    transition: .18s;
+
+}
+
+
+.menu-link:hover {
+
+    background:
+        rgba(59,130,246,.12);
+
+    color: white;
+
+}
+
+
+.menu-link.active {
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(59,130,246,.18),
+            rgba(139,92,246,.12)
+        );
+
+    color: #60a5fa;
+
+}
+
+
+.menu-icon {
+
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 7px;
+
+    background:
+        rgba(255,255,255,.05);
+
+}
+
+
+.menu-divider {
+
+    height: 1px;
+
+    margin:
+        7px 4px;
+
+    background:
+        rgba(255,255,255,.06);
+
+}
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.main {
+
+    width:
+        min(1500px, 94%);
+
+    margin:
+        auto;
+
+    padding:
+        105px
+        0
+        60px;
+
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.page-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 25px;
+
+    margin-bottom: 25px;
+
+}
+
+
+.page-header h1 {
+
+    font-size: 32px;
+
+    margin-bottom: 7px;
+
+}
+
+
+.page-header p {
+
+    color:
+        var(--muted);
+
+    font-size: 13px;
+
+}
+
+
+.ai-status {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    padding:
+        10px
+        14px;
+
+    border-radius: 9px;
+
+    border:
+        1px solid
+        rgba(34,197,94,.2);
+
+    background:
+        rgba(34,197,94,.07);
+
+    color:
+        #4ade80;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+}
+
+
+.status-dot {
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+
+    background:
+        #22c55e;
+
+    box-shadow:
+        0 0 10px
+        #22c55e;
+
+}
+
+
+/* =========================================================
+   HERO AI CARD
+========================================================= */
+
+.ai-hero {
+
+    position: relative;
+
+    overflow: hidden;
+
+    padding: 27px;
+
+    margin-bottom: 18px;
+
+    border-radius: 17px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(37,99,235,.18),
+            rgba(124,58,237,.15)
+        );
+
+    border:
+        1px solid
+        rgba(96,165,250,.2);
+
+}
+
+
+.ai-hero::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 280px;
+    height: 280px;
+
+    right: -100px;
+    top: -150px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(59,130,246,.12);
+
+    filter:
+        blur(15px);
+
+}
+
+
+.hero-content {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+}
+
+
+.ai-orb {
+
+    width: 65px;
+    height: 65px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 20px;
+
+    font-size: 28px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #2563eb,
+            #7c3aed
+        );
+
+    box-shadow:
+        0 12px 35px
+        rgba(59,130,246,.3);
+
+}
+
+
+.hero-content h2 {
+
+    font-size: 20px;
+
+    margin-bottom: 6px;
+
+}
+
+
+.hero-content p {
+
+    color:
+        #a7b7ca;
+
+    font-size: 11px;
+
+    line-height: 1.7;
+
+}
+
+
+/* =========================================================
+   METRICS
+========================================================= */
+
+.metrics {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4,1fr);
+
+    gap: 15px;
+
+    margin-bottom: 20px;
+
+}
+
+
+.metric-card {
+
+    padding: 20px;
+
+    border-radius: 14px;
+
+    background:
+        rgba(13,26,43,.96);
+
+    border:
+        1px solid
+        var(--border);
+
+}
+
+
+.metric-top {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-bottom: 13px;
+
+}
+
+
+.metric-icon {
+
+    width: 37px;
+    height: 37px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    background:
+        rgba(59,130,246,.1);
+
+    font-size: 16px;
+
+}
+
+
+.metric-label {
+
+    color:
+        #8194aa;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+}
+
+
+.metric-value {
+
+    font-size: 26px;
+
+    font-weight: 850;
+
+}
+
+
+.metric-sub {
+
+    color:
+        #657991;
+
+    font-size: 8px;
+
+    margin-top: 6px;
+
+}
+
+
+/* =========================================================
+   CONTENT GRID
+========================================================= */
+
+.content-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        1.35fr
+        .65fr;
+
+    gap: 18px;
+
+}
+
+
+.panel {
+
+    border-radius: 15px;
+
+    background:
+        rgba(13,26,43,.96);
+
+    border:
+        1px solid
+        var(--border);
+
+    overflow: hidden;
+
+}
+
+
+.panel-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding:
+        18px
+        20px;
+
+    border-bottom:
+        1px solid
+        var(--border);
+
+}
+
+
+.panel-title {
+
+    font-size: 13px;
+
+    font-weight: 800;
+
+}
+
+
+.panel-subtitle {
+
+    color:
+        #667b94;
+
+    font-size: 8px;
+
+    margin-top: 4px;
+
+}
+
+
+/* =========================================================
+   RECOMMENDATIONS
+========================================================= */
+
+.recommendation {
+
+    display: flex;
+
+    gap: 13px;
+
+    padding:
+        16px
+        20px;
+
+    border-bottom:
+        1px solid
+        rgba(255,255,255,.045);
+
+}
+
+
+.recommendation:last-child {
+
+    border-bottom: 0;
+
+}
+
+
+.rec-icon {
+
+    width: 37px;
+    height: 37px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 9px;
+
+    font-size: 15px;
+
+}
+
+
+.rec-icon.critical {
+
+    background:
+        rgba(239,68,68,.1);
+
+}
+
+
+.rec-icon.warning {
+
+    background:
+        rgba(245,158,11,.1);
+
+}
+
+
+.rec-icon.success {
+
+    background:
+        rgba(34,197,94,.1);
+
+}
+
+
+.rec-title {
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    margin-bottom: 5px;
+
+}
+
+
+.rec-message {
+
+    color:
+        #8194aa;
+
+    font-size: 9px;
+
+    line-height: 1.6;
+
+}
+
+
+.priority {
+
+    display: inline-block;
+
+    margin-top: 7px;
+
+    padding:
+        4px
+        7px;
+
+    border-radius: 5px;
+
+    font-size: 6px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+}
+
+
+.priority.High {
+
+    color:
+        #f87171;
+
+    background:
+        rgba(239,68,68,.1);
+
+}
+
+
+.priority.Medium {
+
+    color:
+        #fbbf24;
+
+    background:
+        rgba(245,158,11,.1);
+
+}
+
+
+.priority.Low {
+
+    color:
+        #4ade80;
+
+    background:
+        rgba(34,197,94,.1);
+
+}
+
+
+/* =========================================================
+   HEALTH
+========================================================= */
+
+.health-body {
+
+    padding: 23px;
+
+}
+
+
+.health-score {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin-bottom: 20px;
+
+}
+
+
+.score-circle {
+
+    width: 145px;
+    height: 145px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            #0d1a2b 57%,
+            transparent 58%
+        );
+
+    border:
+        10px solid
+        rgba(59,130,246,.16);
+
+    box-shadow:
+        inset 0 0 35px
+        rgba(59,130,246,.08);
+
+}
+
+
+.score-value {
+
+    font-size: 34px;
+
+    font-weight: 900;
+
+}
+
+
+.score-label {
+
+    color:
+        #71839a;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+}
+
+
+.health-name {
+
+    text-align: center;
+
+    color:
+        #60a5fa;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    margin-top: -10px;
+
+}
+
+
+.health-items {
+
+    margin-top: 25px;
+
+}
+
+
+.health-item {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding:
+        10px 0;
+
+    border-bottom:
+        1px solid
+        rgba(255,255,255,.04);
+
+}
+
+
+.health-item:last-child {
+
+    border-bottom: 0;
+
+}
+
+
+.health-item span:first-child {
+
+    color:
+        #8194aa;
+
+    font-size: 8px;
+
+}
+
+
+.health-item span:last-child {
+
+    color:
+        #e2e8f0;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+}
+
+
+/* =========================================================
+   FORECAST
+========================================================= */
+
+.forecast-panel {
+
+    margin-top: 18px;
+
+}
+
+
+.forecast-list {
+
+    padding:
+        0 20px;
+
+}
+
+
+.forecast-row {
+
+    display: grid;
+
+    grid-template-columns:
+        1.4fr
+        .8fr
+        .8fr
+        .8fr
+        .8fr;
+
+    align-items: center;
+
+    gap: 15px;
+
+    padding:
+        15px 0;
+
+    border-bottom:
+        1px solid
+        rgba(255,255,255,.04);
+
+}
+
+
+.forecast-row:last-child {
+
+    border-bottom: 0;
+
+}
+
+
+.forecast-name {
+
+    color:
+        #e2e8f0;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+}
+
+
+.forecast-value {
+
+    color:
+        #a7b7ca;
+
+    font-size: 8px;
+
+}
+
+
+.risk {
+
+    display: inline-block;
+
+    width: fit-content;
+
+    padding:
+        5px 8px;
+
+    border-radius: 5px;
+
+    font-size: 6px;
+
+    font-weight: 850;
+
+}
+
+
+.risk.Critical {
+
+    color:
+        #f87171;
+
+    background:
+        rgba(239,68,68,.1);
+
+}
+
+
+.risk.High {
+
+    color:
+        #fbbf24;
+
+    background:
+        rgba(245,158,11,.1);
+
+}
+
+
+.risk.Medium {
+
+    color:
+        #60a5fa;
+
+    background:
+        rgba(59,130,246,.1);
+
+}
+
+
+.risk.Low {
+
+    color:
+        #4ade80;
+
+    background:
+        rgba(34,197,94,.1);
+
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.loading {
+
+    padding:
+        45px;
+
+    text-align: center;
+
+    color:
+        #71839a;
+
+    font-size: 9px;
+
+}
+
+
+.spinner {
+
+    width: 25px;
+    height: 25px;
+
+    margin:
+        0 auto 10px;
+
+    border-radius: 50%;
+
+    border:
+        3px solid
+        rgba(255,255,255,.08);
+
+    border-top-color:
+        #3b82f6;
+
+    animation:
+        spin .8s linear infinite;
+
+}
+
+
+@keyframes spin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media(max-width:1100px) {
+
+    .metrics {
+
+        grid-template-columns:
+            repeat(2,1fr);
+
+    }
+
+    .content-grid {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+}
+
+
+@media(max-width:650px) {
+
+    .topbar {
+
+        padding:
+            0 15px;
+
+    }
+
+    .brand-subtitle {
+
+        display: none;
+
+    }
+
+    .main {
+
+        width: 92%;
+
+    }
+
+    .page-header {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+    }
+
+    .metrics {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+    .forecast-row {
+
+        grid-template-columns:
+            1fr 1fr;
+
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- ========================================================
+     TOP BAR
+========================================================= -->
+
+<header class="topbar">
+
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            🤖
+        </div>
+
+        <div>
+
+            <div class="brand-title">
+                Smart<span>Warehouse</span> AI
+            </div>
+
+            <div class="brand-subtitle">
+                AI DECISION CENTER
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="menu-wrapper">
+
+
+        <button
+            class="menu-button"
+            onclick="toggleMenu()">
+
+            ⋮
+
+        </button>
+
+
+        <nav
+            class="navigation-menu"
+            id="navigationMenu">
+
+
+            <div class="menu-heading">
+                Navigation
+            </div>
+
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="menu-link">
+
+                <span class="menu-icon">
+                    🏠
+                </span>
+
+                Dashboard
+
+            </a>
+
+
+            <a
+                href="{{ url_for('inventory') }}"
+                class="menu-link">
+
+                <span class="menu-icon">
+                    📦
+                </span>
+
+                Inventory
+
+            </a>
+
+
+            <a
+                href="{{ url_for('orders') }}"
+                class="menu-link">
+
+                <span class="menu-icon">
+                    🛒
+                </span>
+
+                Orders
+
+            </a>
+
+
+            <a
+                href="{{ url_for('ai') }}"
+                class="menu-link active">
+
+                <span class="menu-icon">
+                    🤖
+                </span>
+
+                AI Center
+
+            </a>
+
+
+            <a
+                href="{{ url_for('analytics') }}"
+                class="menu-link">
+
+                <span class="menu-icon">
+                    📊
+                </span>
+
+                Analytics
+
+            </a>
+
+
+            <div class="menu-divider"></div>
+
+
+            <a
+                href="{{ url_for('warehouse3d') }}"
+                class="menu-link">
+
+                <span class="menu-icon">
+                    🏭
+                </span>
+
+                3D Warehouse
+
+            </a>
+
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<!-- ========================================================
+     MAIN
+========================================================= -->
+
+<main class="main">
+
+
+    <section class="page-header">
+
+
+        <div>
+
+            <h1>
+                🤖 AI Decision Center
+            </h1>
+
+            <p>
+                Intelligent analysis of your warehouse operations.
+            </p>
+
+        </div>
+
+
+        <div class="ai-status">
+
+            <span class="status-dot"></span>
+
+            AI ENGINE ACTIVE
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         HERO
+    ====================================================== -->
+
+    <section class="ai-hero">
+
+
+        <div class="hero-content">
+
+
+            <div class="ai-orb">
+                🧠
+            </div>
+
+
+            <div>
+
+                <h2>
+                    Warehouse Intelligence Engine
+                </h2>
+
+                <p>
+                    The system continuously analyzes inventory,
+                    orders and demand patterns to identify
+                    potential risks and recommend actions.
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         METRICS
+    ====================================================== -->
+
+    <section class="metrics">
+
+
+        <div class="metric-card">
+
+            <div class="metric-top">
+
+                <div class="metric-icon">
+                    ❤️
+                </div>
+
+            </div>
+
+            <div class="metric-label">
+                WAREHOUSE HEALTH
+            </div>
+
+            <div
+                class="metric-value"
+                id="healthScore">
+
+                —
+
+            </div>
+
+            <div
+                class="metric-sub"
+                id="healthText">
+
+                Analyzing...
+
+            </div>
+
+        </div>
+
+
+
+        <div class="metric-card">
+
+            <div class="metric-top">
+
+                <div class="metric-icon">
+                    ⚠️
+                </div>
+
+            </div>
+
+            <div class="metric-label">
+                INVENTORY RISKS
+            </div>
+
+            <div
+                class="metric-value"
+                id="riskScore">
+
+                —
+
+            </div>
+
+            <div class="metric-sub">
+                Risk assessment
+            </div>
+
+        </div>
+
+
+
+        <div class="metric-card">
+
+            <div class="metric-top">
+
+                <div class="metric-icon">
+                    📦
+                </div>
+
+            </div>
+
+            <div class="metric-label">
+                LOW STOCK
+            </div>
+
+            <div
+                class="metric-value"
+                id="lowStock">
+
+                —
+
+            </div>
+
+            <div class="metric-sub">
+                Items requiring attention
+            </div>
+
+        </div>
+
+
+
+        <div class="metric-card">
+
+            <div class="metric-top">
+
+                <div class="metric-icon">
+                    🛒
+                </div>
+
+            </div>
+
+            <div class="metric-label">
+                PENDING ORDERS
+            </div>
+
+            <div
+                class="metric-value"
+                id="pendingOrders">
+
+                —
+
+            </div>
+
+            <div class="metric-sub">
+                Awaiting fulfillment
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         CONTENT
+    ====================================================== -->
+
+    <section class="content-grid">
+
+
+        <!-- RECOMMENDATIONS -->
+
+        <div class="panel">
+
+
+            <div class="panel-header">
+
+                <div>
+
+                    <div class="panel-title">
+                        🧠 AI Recommendations
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Suggested actions based on warehouse data
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div id="recommendations">
+
+                <div class="loading">
+
+                    <div class="spinner"></div>
+
+                    AI is analyzing warehouse data...
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- HEALTH -->
+
+        <div class="panel">
+
+
+            <div class="panel-header">
+
+                <div>
+
+                    <div class="panel-title">
+                        ❤️ Warehouse Health
+                    </div>
+
+                    <div class="panel-subtitle">
+                        Overall operational condition
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="health-body">
+
+
+                <div class="health-score">
+
+                    <div class="score-circle">
+
+                        <div
+                            class="score-value"
+                            id="scoreCircle">
+
+                            —
+
+                        </div>
+
+                        <div class="score-label">
+                            SCORE
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    class="health-name"
+                    id="healthName">
+
+                    Analyzing...
+
+                </div>
+
+
+                <div class="health-items">
+
+
+                    <div class="health-item">
+
+                        <span>
+                            Total Products
+                        </span>
+
+                        <span id="totalProducts">
+                            —
+                        </span>
+
+                    </div>
+
+
+                    <div class="health-item">
+
+                        <span>
+                            Critical Stock
+                        </span>
+
+                        <span id="criticalStock">
+                            —
+                        </span>
+
+                    </div>
+
+
+                    <div class="health-item">
+
+                        <span>
+                            Processing Orders
+                        </span>
+
+                        <span id="processingOrders">
+                            —
+                        </span>
+
+                    </div>
+
+
+                    <div class="health-item">
+
+                        <span>
+                            Inventory Value
+                        </span>
+
+                        <span id="inventoryValue">
+                            —
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =====================================================
+         FORECAST
+    ====================================================== -->
+
+    <section class="panel forecast-panel">
+
+
+        <div class="panel-header">
+
+            <div>
+
+                <div class="panel-title">
+                    📈 Demand & Stock Forecast
+                </div>
+
+                <div class="panel-subtitle">
+                    AI-estimated inventory runway and replenishment recommendations
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="forecast-list">
+
+
+            <div
+                class="forecast-row"
+                style="
+                    color:#667b94;
+                    font-size:7px;
+                    font-weight:800;
+                ">
+
+                <div>
+                    PRODUCT
+                </div>
+
+                <div>
+                    STOCK
+                </div>
+
+                <div>
+                    DAILY DEMAND
+                </div>
+
+                <div>
+                    DAYS LEFT
+                </div>
+
+                <div>
+                    RISK
+                </div>
+
+            </div>
+
+
+            <div id="forecast">
+
+                <div class="loading">
+
+                    <div class="spinner"></div>
+
+                    Generating forecast...
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+
+<script>
+
+/* =========================================================
+   MENU
+========================================================= */
+
+function toggleMenu() {
+
+    document
+        .getElementById("navigationMenu")
+        .classList.toggle("show");
+
+}
+
+
+document.addEventListener(
+    "click",
+    function(event) {
+
+        const wrapper =
+            document.querySelector(
+                ".menu-wrapper"
+            );
+
+
+        if (
+            wrapper &&
+            !wrapper.contains(
+                event.target
+            )
+        ) {
+
+            document
+                .getElementById(
+                    "navigationMenu"
+                )
+                .classList.remove(
+                    "show"
+                );
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   LOAD AI DATA
+========================================================= */
+
+async function loadAIData() {
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/ai/insights"
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "AI API unavailable"
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (!data.success) {
+
+            throw new Error(
+                data.message ||
+                "AI analysis failed"
+            );
+
+        }
+
+
+        updateDashboard(
+            data
+        );
+
+
+    } catch(error) {
+
+        console.error(error);
+
+
+        document.getElementById(
+            "recommendations"
+        ).innerHTML = `
+
+            <div class="loading">
+
+                ❌ Unable to analyze warehouse data.
+
+                <br><br>
+
+                ${escapeHTML(error.message)}
+
+            </div>
+
+        `;
+
+
+        document.getElementById(
+            "forecast"
+        ).innerHTML = `
+
+            <div class="loading">
+
+                Forecast unavailable.
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =========================================================
+   UPDATE DASHBOARD
+========================================================= */
+
+function updateDashboard(data) {
+
+    const summary =
+        data.summary;
+
+
+    /* Metrics */
+
+    document.getElementById(
+        "healthScore"
+    ).textContent =
+        summary.health_score +
+        "%";
+
+
+    document.getElementById(
+        "healthText"
+    ).textContent =
+        summary.health;
+
+
+    document.getElementById(
+        "riskScore"
+    ).textContent =
+        summary.risk_score;
+
+
+    document.getElementById(
+        "lowStock"
+    ).textContent =
+        summary.low_stock;
+
+
+    document.getElementById(
+        "pendingOrders"
+    ).textContent =
+        summary.pending_orders;
+
+
+    /* Health */
+
+    document.getElementById(
+        "scoreCircle"
+    ).textContent =
+        summary.health_score;
+
+
+    document.getElementById(
+        "healthName"
+    ).textContent =
+        summary.health;
+
+
+    document.getElementById(
+        "totalProducts"
+    ).textContent =
+        summary.total_products;
+
+
+    document.getElementById(
+        "criticalStock"
+    ).textContent =
+        summary.critical_stock;
+
+
+    document.getElementById(
+        "processingOrders"
+    ).textContent =
+        summary.processing_orders;
+
+
+    document.getElementById(
+        "inventoryValue"
+    ).textContent =
+        "₹" +
+        Number(
+            summary.inventory_value
+        ).toLocaleString(
+            "en-IN"
+        );
+
+
+    renderRecommendations(
+        data.recommendations
+    );
+
+
+    renderForecast(
+        data.forecasts
+    );
+
+}
+
+
+/* =========================================================
+   RECOMMENDATIONS
+========================================================= */
+
+function renderRecommendations(
+    recommendations
+) {
+
+    const container =
+        document.getElementById(
+            "recommendations"
+        );
+
+
+    container.innerHTML = "";
+
+
+    if (
+        !recommendations ||
+        recommendations.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="loading">
+
+                🧠
+
+                <br><br>
+
+                No recommendations at this time.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    recommendations.forEach(
+        recommendation => {
+
+            let icon = "💡";
+
+
+            if (
+                recommendation.type
+                === "critical"
+            ) {
+
+                icon = "🚨";
+
+            }
+
+
+            else if (
+                recommendation.type
+                === "warning"
+            ) {
+
+                icon = "⚠️";
+
+            }
+
+
+            else if (
+                recommendation.type
+                === "success"
+            ) {
+
+                icon = "✅";
+
+            }
+
+
+            const div =
+                document.createElement(
+                    "div"
+                );
+
+
+            div.className =
+                "recommendation";
+
+
+            div.innerHTML = `
+
+                <div
+                    class="
+                        rec-icon
+                        ${recommendation.type}
+                    ">
+
+                    ${icon}
+
+                </div>
+
+
+                <div>
+
+                    <div class="rec-title">
+
+                        ${escapeHTML(
+                            recommendation.title
+                        )}
+
+                    </div>
+
+
+                    <div class="rec-message">
+
+                        ${escapeHTML(
+                            recommendation.message
+                        )}
+
+                    </div>
+
+
+                    <span
+                        class="
+                            priority
+                            ${recommendation.priority}
+                        ">
+
+                        ${escapeHTML(
+                            recommendation.priority
+                        )}
+                        Priority
+
+                    </span>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(
+                div
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   FORECAST
+========================================================= */
+
+function renderForecast(
+    forecasts
+) {
+
+    const container =
+        document.getElementById(
+            "forecast"
+        );
+
+
+    container.innerHTML = "";
+
+
+    if (
+        !forecasts ||
+        forecasts.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="loading">
+
+                No forecast data available.
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    forecasts.forEach(
+        item => {
+
+            const row =
+                document.createElement(
+                    "div"
+                );
+
+
+            row.className =
+                "forecast-row";
+
+
+            row.innerHTML = `
+
+                <div class="forecast-name">
+
+                    ${escapeHTML(
+                        item.product
+                    )}
+
+                </div>
+
+
+                <div class="forecast-value">
+
+                    ${item.stock}
+
+                </div>
+
+
+                <div class="forecast-value">
+
+                    ${item.daily_demand}
+                    / day
+
+                </div>
+
+
+                <div class="forecast-value">
+
+                    ${item.days_remaining}
+                    days
+
+                </div>
+
+
+                <div>
+
+                    <span
+                        class="
+                            risk
+                            ${item.risk}
+                        ">
+
+                        ${item.risk}
+
+                    </span>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   ESCAPE HTML
+========================================================= */
+
+function escapeHTML(value) {
+
+    return String(
+        value ?? ""
+    )
+
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+
+        .replaceAll(
+            '"',
+            "&quot;"
+        )
+
+        .replaceAll(
+            "'",
+            "&#039;"
+        );
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+loadAIData();
+
+</script>
+
+</body>
+</html>

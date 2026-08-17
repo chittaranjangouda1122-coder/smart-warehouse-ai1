@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartWarehouse AI | 3D Warehouse</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #050b14;
+            --panel: #0c1728;
+            --panel2: #111f33;
+            --border: #243750;
+            --text: #e7eef9;
+            --muted: #8293aa;
+
+            --blue: #3b82f6;
+            --cyan: #06b6d4;
+            --green: #22c55e;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+            --purple: #8b5cf6;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background:
+                radial-gradient(
+                    circle at top right,
+                    #122745 0%,
+                    #07111e 42%,
+                    #040910 100%
+                );
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* =====================================================
+           TOP BAR
+        ====================================================== */
+
+        .topbar {
+            height: 64px;
+            background: rgba(8, 18, 32, .94);
+            border-bottom: 1px solid var(--border);
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 22px;
+
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 9px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+
+            font-size: 19px;
+        }
+
+        .brand-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .brand-title span {
+            color: #60a5fa;
+        }
+
+        .brand-subtitle {
+            color: var(--muted);
+            font-size: 7px;
+            letter-spacing: 1px;
+            margin-top: 3px;
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .live-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+
+            padding: 7px 11px;
+
+            border-radius: 20px;
+
+            background: rgba(34, 197, 94, .07);
+            border: 1px solid rgba(34, 197, 94, .15);
+
+            color: #86efac;
+
+            font-size: 8px;
+            font-weight: bold;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: var(--green);
+
+            box-shadow:
+                0 0 9px var(--green);
+        }
+
+        .dashboard-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+
+            text-decoration: none;
+
+            color: white;
+
+            padding: 9px 13px;
+
+            border-radius: 7px;
+
+            background:
+                rgba(59, 130, 246, .12);
+
+            border: 1px solid rgba(59, 130, 246, .25);
+
+            font-size: 9px;
+            font-weight: 600;
+
+            transition: .2s;
+        }
+
+        .dashboard-btn:hover {
+            background: rgba(59, 130, 246, .25);
+            transform: translateX(-2px);
+        }
+
+        /* =====================================================
+           PAGE
+        ====================================================== */
+
+        .page {
+            padding: 88px 22px 22px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 18px;
+        }
+
+        .page-title h1 {
+            font-size: 23px;
+            margin-bottom: 5px;
+        }
+
+        .page-title p {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .warehouse-info {
+            display: flex;
+            gap: 8px;
+        }
+
+        .info-badge {
+            padding: 8px 11px;
+
+            border-radius: 7px;
+
+            background: var(--panel);
+
+            border: 1px solid var(--border);
+
+            color: #a9b9ce;
+
+            font-size: 8px;
+        }
+
+        .info-badge strong {
+            color: white;
+            margin-left: 4px;
+        }
+
+        /* =====================================================
+           MAIN LAYOUT
+        ====================================================== */
+
+        .workspace {
+            display: grid;
+
+            grid-template-columns:
+                1fr
+                285px;
+
+            gap: 14px;
+        }
+
+        /* =====================================================
+           3D VIEW
+        ====================================================== */
+
+        .warehouse-card {
+            position: relative;
+
+            min-height: 620px;
+
+            background:
+                radial-gradient(
+                    circle at 50% 35%,
+                    #122b46 0%,
+                    #091729 40%,
+                    #050d18 100%
+                );
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 13px;
+
+            overflow: hidden;
+        }
+
+        .view-label {
+            position: absolute;
+
+            top: 14px;
+            left: 15px;
+
+            z-index: 20;
+
+            padding: 7px 10px;
+
+            border-radius: 6px;
+
+            background: rgba(5, 11, 20, .75);
+
+            border: 1px solid rgba(255,255,255,.07);
+
+            font-size: 8px;
+
+            color: #a8bad1;
+        }
+
+        .controls {
+            position: absolute;
+
+            top: 14px;
+            right: 15px;
+
+            z-index: 20;
+
+            display: flex;
+            gap: 5px;
+        }
+
+        .control-btn {
+            width: 30px;
+            height: 30px;
+
+            border-radius: 6px;
+
+            border: 1px solid var(--border);
+
+            background: rgba(8, 18, 32, .8);
+
+            color: #c8d6e8;
+
+            cursor: pointer;
+
+            font-size: 12px;
+
+            transition: .2s;
+        }
+
+        .control-btn:hover {
+            background: #162944;
+            border-color: #3b82f6;
+        }
+
+        /* =====================================================
+           3D SCENE
+        ====================================================== */
+
+        .scene {
+            position: absolute;
+
+            width: 850px;
+            height: 500px;
+
+            left: 50%;
+            top: 50%;
+
+            transform:
+                translate(-50%, -45%)
+                scale(.88);
+
+            perspective: 1000px;
+
+            transition: transform .5s ease;
+        }
+
+        .warehouse {
+            position: absolute;
+
+            width: 700px;
+            height: 410px;
+
+            left: 70px;
+            top: 40px;
+
+            transform-style: preserve-3d;
+
+            transform:
+                rotateX(58deg)
+                rotateZ(-30deg);
+
+            transition: transform .5s ease;
+        }
+
+        /* =====================================================
+           FLOOR
+        ====================================================== */
+
+        .floor {
+            position: absolute;
+
+            width: 700px;
+            height: 410px;
+
+            background:
+
+                linear-gradient(
+                    90deg,
+                    rgba(59,130,246,.11) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    rgba(59,130,246,.11) 1px,
+                    transparent 1px
+                ),
+
+                #102238;
+
+            background-size: 25px 25px;
+
+            border:
+                2px solid #294663;
+
+            box-shadow:
+                0 0 60px rgba(0,0,0,.5);
+
+            transform:
+                translateZ(0);
+        }
+
+        /* =====================================================
+           WALLS
+        ====================================================== */
+
+        .back-wall {
+            position: absolute;
+
+            width: 700px;
+            height: 150px;
+
+            left: 0;
+            top: -150px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #152b43,
+                    #1c3955
+                );
+
+            border:
+                1px solid #31516e;
+
+            transform-origin: bottom;
+
+            transform:
+                rotateX(-90deg);
+        }
+
+        .side-wall {
+            position: absolute;
+
+            width: 410px;
+            height: 150px;
+
+            left: 700px;
+            top: 0;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #102238,
+                    #1b3049
+                );
+
+            border:
+                1px solid #31516e;
+
+            transform-origin: left;
+
+            transform:
+                rotateY(90deg);
+        }
+
+        /* =====================================================
+           RACKS
+        ====================================================== */
+
+        .rack {
+            position: absolute;
+
+            width: 75px;
+            height: 105px;
+
+            transform-style: preserve-3d;
+
+            cursor: pointer;
+
+            transition: .25s;
+        }
+
+        .rack:hover {
+            filter:
+                brightness(1.4)
+                drop-shadow(
+                    0 0 10px rgba(59,130,246,.6)
+                );
+        }
+
+        .rack-frame {
+            position: absolute;
+
+            width: 75px;
+            height: 105px;
+
+            border-left:
+                6px solid #65788f;
+
+            border-right:
+                6px solid #65788f;
+
+            border-top:
+                6px solid #65788f;
+
+            border-bottom:
+                6px solid #65788f;
+        }
+
+        .shelf {
+            position: absolute;
+
+            left: 0;
+
+            width: 75px;
+            height: 5px;
+
+            background: #70849a;
+        }
+
+        .shelf.s1 {
+            top: 32px;
+        }
+
+        .shelf.s2 {
+            top: 63px;
+        }
+
+        .box {
+            position: absolute;
+
+            width: 17px;
+            height: 13px;
+
+            border-radius: 2px;
+
+            box-shadow:
+                inset 0 -2px rgba(0,0,0,.25);
+        }
+
+        .box.green {
+            background: #22c55e;
+        }
+
+        .box.yellow {
+            background: #f59e0b;
+        }
+
+        .box.red {
+            background: #ef4444;
+        }
+
+        .box.blue {
+            background: #3b82f6;
+        }
+
+        .b1 { left: 10px; top: 17px; }
+        .b2 { left: 31px; top: 17px; }
+        .b3 { left: 52px; top: 17px; }
+
+        .b4 { left: 9px; top: 47px; }
+        .b5 { left: 31px; top: 47px; }
+        .b6 { left: 52px; top: 47px; }
+
+        .b7 { left: 10px; top: 78px; }
+        .b8 { left: 32px; top: 78px; }
+
+        /* Rack positions */
+
+        .rack1 { left: 85px; top: 70px; }
+        .rack2 { left: 190px; top: 70px; }
+        .rack3 { left: 295px; top: 70px; }
+        .rack4 { left: 400px; top: 70px; }
+        .rack5 { left: 505px; top: 70px; }
+
+        .rack6 { left: 85px; top: 220px; }
+        .rack7 { left: 190px; top: 220px; }
+        .rack8 { left: 295px; top: 220px; }
+        .rack9 { left: 400px; top: 220px; }
+        .rack10 { left: 505px; top: 220px; }
+
+        /* =====================================================
+           ZONES
+        ====================================================== */
+
+        .zone {
+            position: absolute;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px dashed rgba(96,165,250,.35);
+
+            color: rgba(147,197,253,.7);
+
+            font-size: 9px;
+
+            letter-spacing: .5px;
+
+            pointer-events: none;
+        }
+
+        .receiving {
+            left: 20px;
+            top: 25px;
+
+            width: 55px;
+            height: 130px;
+
+            background: rgba(6,182,212,.05);
+        }
+
+        .shipping {
+            left: 610px;
+            top: 245px;
+
+            width: 70px;
+            height: 130px;
+
+            background: rgba(139,92,246,.05);
+        }
+
+        .loading {
+            left: 270px;
+            top: 345px;
+
+            width: 180px;
+            height: 45px;
+
+            background: rgba(34,197,94,.04);
+        }
+
+        /* =====================================================
+           FORKLIFT
+        ====================================================== */
+
+        .forklift {
+            position: absolute;
+
+            width: 38px;
+            height: 24px;
+
+            left: 325px;
+            top: 180px;
+
+            background: #f59e0b;
+
+            border-radius: 4px;
+
+            box-shadow:
+                0 0 15px rgba(245,158,11,.3);
+
+            animation:
+                forkliftMove 7s infinite alternate ease-in-out;
+        }
+
+        .forklift::before {
+            content: "";
+
+            position: absolute;
+
+            width: 8px;
+            height: 20px;
+
+            right: -8px;
+            top: -12px;
+
+            border-left: 3px solid #d7e0ea;
+        }
+
+        .forklift::after {
+            content: "";
+
+            position: absolute;
+
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #111;
+
+            left: 5px;
+            bottom: -4px;
+
+            box-shadow:
+                22px 0 #111;
+        }
+
+        @keyframes forkliftMove {
+
+            0% {
+                transform:
+                    translateX(-80px);
+            }
+
+            100% {
+                transform:
+                    translateX(100px);
+            }
+
+        }
+
+        /* =====================================================
+           LEGEND
+        ====================================================== */
+
+        .legend {
+            position: absolute;
+
+            bottom: 14px;
+            left: 15px;
+
+            z-index: 20;
+
+            display: flex;
+            gap: 13px;
+
+            padding: 9px 11px;
+
+            border-radius: 7px;
+
+            background:
+                rgba(5,11,20,.78);
+
+            border:
+                1px solid rgba(255,255,255,.07);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+
+            color: #9fb0c4;
+
+            font-size: 8px;
+        }
+
+        .legend-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+        }
+
+        .green-dot {
+            background: var(--green);
+        }
+
+        .yellow-dot {
+            background: var(--yellow);
+        }
+
+        .red-dot {
+            background: var(--red);
+        }
+
+        /* =====================================================
+           RIGHT PANEL
+        ====================================================== */
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel {
+            background:
+                rgba(12,23,40,.9);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 11px;
+
+            padding: 15px;
+        }
+
+        .panel-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            margin-bottom: 13px;
+        }
+
+        .panel-title h3 {
+            font-size: 11px;
+        }
+
+        .panel-title span {
+            color: var(--muted);
+            font-size: 7px;
+        }
+
+        /* =====================================================
+           CAPACITY
+        ====================================================== */
+
+        .capacity-value {
+            display: flex;
+            align-items: end;
+            gap: 5px;
+
+            margin-bottom: 8px;
+        }
+
+        .capacity-value strong {
+            font-size: 27px;
+        }
+
+        .capacity-value span {
+            color: var(--muted);
+            font-size: 9px;
+            margin-bottom: 4px;
+        }
+
+        .progress {
+            height: 7px;
+
+            background: #1b2a3d;
+
+            border-radius: 20px;
+
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+
+            width: {{ warehouse_capacity }}%;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #2563eb,
+                    #06b6d4
+                );
+
+            border-radius: 20px;
+        }
+
+        .capacity-note {
+            color: var(--muted);
+            font-size: 7px;
+            margin-top: 7px;
+        }
+
+        /* =====================================================
+           ZONE LIST
+        ====================================================== */
+
+        .zone-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 8px 0;
+
+            border-bottom:
+                1px solid rgba(255,255,255,.04);
+        }
+
+        .zone-row:last-child {
+            border-bottom: none;
+        }
+
+        .zone-icon {
+            width: 27px;
+            height: 27px;
+
+            border-radius: 6px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: rgba(59,130,246,.1);
+        }
+
+        .zone-info {
+            flex: 1;
+        }
+
+        .zone-info strong {
+            display: block;
+            font-size: 8px;
+        }
+
+        .zone-info span {
+            display: block;
+
+            color: var(--muted);
+
+            font-size: 7px;
+
+            margin-top: 2px;
+        }
+
+        .zone-status {
+            font-size: 7px;
+            font-weight: bold;
+        }
+
+        .healthy {
+            color: #4ade80;
+        }
+
+        .warning {
+            color: #fbbf24;
+        }
+
+        .critical {
+            color: #f87171;
+        }
+
+        /* =====================================================
+           AI ALERT
+        ====================================================== */
+
+        .ai-panel {
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(124,58,237,.13),
+                    rgba(37,99,235,.05)
+                );
+
+            border:
+                1px solid rgba(139,92,246,.2);
+        }
+
+        .ai-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            margin-bottom: 9px;
+        }
+
+        .ai-icon {
+            width: 29px;
+            height: 29px;
+
+            border-radius: 7px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                rgba(139,92,246,.15);
+        }
+
+        .ai-title strong {
+            font-size: 9px;
+        }
+
+        .ai-panel p {
+            color: #a5b4fc;
+
+            font-size: 8px;
+
+            line-height: 1.6;
+        }
+
+        /* =====================================================
+           RACK DETAIL
+        ====================================================== */
+
+        .rack-detail {
+            display: none;
+        }
+
+        .rack-detail.show {
+            display: block;
+        }
+
+        .detail-number {
+            font-size: 20px;
+            font-weight: bold;
+
+            margin-bottom: 4px;
+        }
+
+        .detail-status {
+            font-size: 8px;
+            margin-bottom: 10px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .detail-box {
+            padding: 8px;
+
+            background:
+                rgba(255,255,255,.025);
+
+            border-radius: 6px;
+
+            border:
+                1px solid rgba(255,255,255,.05);
+        }
+
+        .detail-box span {
+            display: block;
+
+            color: var(--muted);
+
+            font-size: 6px;
+        }
+
+        .detail-box strong {
+            display: block;
+
+            font-size: 10px;
+
+            margin-top: 3px;
+        }
+
+        /* =====================================================
+           RESPONSIVE
+        ====================================================== */
+
+        @media (max-width: 1050px) {
+
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                display: grid;
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .topbar {
+                padding: 0 12px;
+            }
+
+            .brand-subtitle,
+            .live-status {
+                display: none;
+            }
+
+            .page {
+                padding: 82px 10px 15px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .warehouse-info {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .warehouse-card {
+                min-height: 470px;
+            }
+
+            .scene {
+                transform:
+                    translate(-50%, -45%)
+                    scale(.55);
+            }
+
+            .side-panel {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- =========================================================
+     TOP BAR
+========================================================== -->
+
+<header class="topbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            🏭
+        </div>
+
+        <div>
+
+            <div class="brand-title">
+                Smart<span>Warehouse</span> AI
+            </div>
+
+            <div class="brand-subtitle">
+                INTELLIGENT WAREHOUSE MANAGEMENT
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="top-right">
+
+        <div class="live-status">
+
+            <span class="status-dot"></span>
+
+            LIVE SYSTEM
+
+        </div>
+
+
+        <!-- IMPORTANT: Flask route -->
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="dashboard-btn">
+
+            ← Dashboard
+
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- =========================================================
+     PAGE
+========================================================== -->
+
+<main class="page">
+
+
+    <div class="page-header">
+
+
+        <div class="page-title">
+
+            <h1>
+                🏭 3D Warehouse View
+            </h1>
+
+            <p>
+                Interactive digital representation
+                of your warehouse operations.
+            </p>
+
+        </div>
+
+
+        <div class="warehouse-info">
+
+            <div class="info-badge">
+                Warehouse
+                <strong>WH-001</strong>
+            </div>
+
+            <div class="info-badge">
+                Zones
+                <strong>4</strong>
+            </div>
+
+            <div class="info-badge">
+                Racks
+                <strong>10</strong>
+            </div>
+
+            <div class="info-badge">
+                Capacity
+                <strong>{{ warehouse_capacity }}%</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         WORKSPACE
+    ====================================================== -->
+
+    <div class="workspace">
+
+
+        <!-- =================================================
+             3D WAREHOUSE
+        ================================================== -->
+
+        <section class="warehouse-card">
+
+
+            <div class="view-label">
+                ● LIVE 3D VISUALIZATION
+            </div>
+
+
+            <div class="controls">
+
+                <button
+                    class="control-btn"
+                    onclick="zoomIn()"
+                    title="Zoom In">
+
+                    +
+
+                </button>
+
+                <button
+                    class="control-btn"
+                    onclick="zoomOut()"
+                    title="Zoom Out">
+
+                    −
+
+                </button>
+
+                <button
+                    class="control-btn"
+                    onclick="resetView()"
+                    title="Reset View">
+
+                    ⟳
+
+                </button>
+
+            </div>
+
+
+            <!-- SCENE -->
+
+            <div
+                class="scene"
+                id="scene">
+
+
+                <div
+                    class="warehouse"
+                    id="warehouse">
+
+
+                    <!-- FLOOR -->
+
+                    <div class="floor"></div>
+
+
+                    <!-- WALLS -->
+
+                    <div class="back-wall"></div>
+
+                    <div class="side-wall"></div>
+
+
+                    <!-- ZONES -->
+
+                    <div class="zone receiving">
+                        RECEIVING
+                    </div>
+
+                    <div class="zone shipping">
+                        SHIPPING
+                    </div>
+
+                    <div class="zone loading">
+                        LOADING BAY
+                    </div>
+
+
+                    <!-- =====================================
+                         RACK 1
+                    ====================================== -->
+
+                    <div
+                        class="rack rack1"
+                        onclick="selectRack(1, 'Healthy', '82%', '148', '124')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box green b1"></div>
+                        <div class="box green b2"></div>
+                        <div class="box blue b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box green b5"></div>
+                        <div class="box green b6"></div>
+
+                        <div class="box blue b7"></div>
+                        <div class="box green b8"></div>
+
+                    </div>
+
+
+                    <!-- RACK 2 -->
+
+                    <div
+                        class="rack rack2"
+                        onclick="selectRack(2, 'Healthy', '91%', '162', '143')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box green b1"></div>
+                        <div class="box blue b2"></div>
+                        <div class="box green b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box green b5"></div>
+                        <div class="box blue b6"></div>
+
+                        <div class="box green b7"></div>
+                        <div class="box green b8"></div>
+
+                    </div>
+
+
+                    <!-- RACK 3 -->
+
+                    <div
+                        class="rack rack3"
+                        onclick="selectRack(3, 'Warning', '67%', '119', '84')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box yellow b1"></div>
+                        <div class="box green b2"></div>
+                        <div class="box yellow b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box yellow b5"></div>
+
+                        <div class="box green b6"></div>
+
+                        <div class="box yellow b7"></div>
+
+                    </div>
+
+
+                    <!-- RACK 4 -->
+
+                    <div
+                        class="rack rack4"
+                        onclick="selectRack(4, 'Critical', '39%', '62', '24')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box red b1"></div>
+
+                        <div class="box red b2"></div>
+
+                        <div class="box yellow b3"></div>
+
+                        <div class="box red b4"></div>
+
+                        <div class="box yellow b5"></div>
+
+                    </div>
+
+
+                    <!-- RACK 5 -->
+
+                    <div
+                        class="rack rack5"
+                        onclick="selectRack(5, 'Healthy', '87%', '151', '136')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box green b1"></div>
+                        <div class="box green b2"></div>
+                        <div class="box blue b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box green b5"></div>
+
+                        <div class="box green b6"></div>
+                        <div class="box blue b7"></div>
+
+                    </div>
+
+
+                    <!-- RACK 6 -->
+
+                    <div
+                        class="rack rack6"
+                        onclick="selectRack(6, 'Healthy', '76%', '132', '101')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box green b1"></div>
+                        <div class="box green b2"></div>
+
+                        <div class="box blue b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box green b5"></div>
+
+                        <div class="box yellow b6"></div>
+
+                        <div class="box green b7"></div>
+
+                    </div>
+
+
+                    <!-- RACK 7 -->
+
+                    <div
+                        class="rack rack7"
+                        onclick="selectRack(7, 'Warning', '64%', '107', '71')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box yellow b1"></div>
+                        <div class="box green b2"></div>
+
+                        <div class="box yellow b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box yellow b5"></div>
+
+                        <div class="box green b6"></div>
+
+                    </div>
+
+
+                    <!-- RACK 8 -->
+
+                    <div
+                        class="rack rack8"
+                        onclick="selectRack(8, 'Healthy', '89%', '158', '141')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box green b1"></div>
+                        <div class="box blue b2"></div>
+                        <div class="box green b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box green b5"></div>
+                        <div class="box blue b6"></div>
+
+                        <div class="box green b7"></div>
+
+                    </div>
+
+
+                    <!-- RACK 9 -->
+
+                    <div
+                        class="rack rack9"
+                        onclick="selectRack(9, 'Critical', '31%', '51', '18')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box red b1"></div>
+
+                        <div class="box red b2"></div>
+
+                        <div class="box red b3"></div>
+
+                        <div class="box yellow b4"></div>
+
+                    </div>
+
+
+                    <!-- RACK 10 -->
+
+                    <div
+                        class="rack rack10"
+                        onclick="selectRack(10, 'Healthy', '79%', '141', '112')">
+
+                        <div class="rack-frame"></div>
+
+                        <div class="shelf s1"></div>
+
+                        <div class="shelf s2"></div>
+
+                        <div class="box green b1"></div>
+                        <div class="box green b2"></div>
+
+                        <div class="box blue b3"></div>
+
+                        <div class="box green b4"></div>
+                        <div class="box yellow b5"></div>
+
+                        <div class="box green b6"></div>
+
+                        <div class="box blue b7"></div>
+
+                    </div>
+
+
+                    <!-- FORKLIFT -->
+
+                    <div class="forklift"></div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- LEGEND -->
+
+            <div class="legend">
+
+                <div class="legend-item">
+
+                    <span class="legend-dot green-dot"></span>
+
+                    Healthy
+
+                </div>
+
+                <div class="legend-item">
+
+                    <span class="legend-dot yellow-dot"></span>
+
+                    Low Stock
+
+                </div>
+
+                <div class="legend-item">
+
+                    <span class="legend-dot red-dot"></span>
+
+                    Critical
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- =================================================
+             SIDE PANEL
+        ================================================== -->
+
+        <aside class="side-panel">
+
+
+            <!-- CAPACITY -->
+
+            <div class="panel">
+
+                <div class="panel-title">
+
+                    <h3>
+                        Warehouse Capacity
+                    </h3>
+
+                    <span>
+                        LIVE
+                    </span>
+
+                </div>
+
+
+                <div class="capacity-value">
+
+                    <strong>
+                        78%
+                    </strong>
+
+                    <span>
+                        occupied
+                    </span>
+
+                </div>
+
+
+                <div class="progress">
+
+                    <div class="progress-bar"></div>
+
+                </div>
+
+
+                <div class="capacity-note">
+
+                    {{ 100 - warehouse_capacity }}% available storage capacity
+
+                </div>
+
+            </div>
+
+
+            <!-- ZONES -->
+
+            <div class="panel">
+
+                <div class="panel-title">
+
+                    <h3>
+                        Warehouse Zones
+                    </h3>
+
+                    <span>
+                        4 ZONES
+                    </span>
+
+                </div>
+
+
+                <div class="zone-row">
+
+                    <div class="zone-icon">
+                        📥
+                    </div>
+
+                    <div class="zone-info">
+
+                        <strong>
+                            Receiving
+                        </strong>
+
+                        <span>
+                            12 incoming shipments
+                        </span>
+
+                    </div>
+
+                    <div class="zone-status healthy">
+                        OK
+                    </div>
+
+                </div>
+
+
+                <div class="zone-row">
+
+                    <div class="zone-icon">
+                        📦
+                    </div>
+
+                    <div class="zone-info">
+
+                        <strong>
+                            Storage
+                        </strong>
+
+                        <span>
+                            78% occupied
+                        </span>
+
+                    </div>
+
+                    <div class="zone-status warning">
+                        BUSY
+                    </div>
+
+                </div>
+
+
+                <div class="zone-row">
+
+                    <div class="zone-icon">
+                        🚚
+                    </div>
+
+                    <div class="zone-info">
+
+                        <strong>
+                            Loading Bay
+                        </strong>
+
+                        <span>
+                            6 active vehicles
+                        </span>
+
+                    </div>
+
+                    <div class="zone-status healthy">
+                        OK
+                    </div>
+
+                </div>
+
+
+                <div class="zone-row">
+
+                    <div class="zone-icon">
+                        📤
+                    </div>
+
+                    <div class="zone-info">
+
+                        <strong>
+                            Shipping
+                        </strong>
+
+                        <span>
+                            18 orders ready
+                        </span>
+
+                    </div>
+
+                    <div class="zone-status healthy">
+                        OK
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RACK DETAIL -->
+
+            <div
+                class="panel rack-detail"
+                id="rackDetail">
+
+
+                <div class="panel-title">
+
+                    <h3>
+                        Selected Rack
+                    </h3>
+
+                    <span>
+                        DETAILS
+                    </span>
+
+                </div>
+
+
+                <div
+                    class="detail-number"
+                    id="rackNumber">
+
+                    Rack R-01
+
+                </div>
+
+
+                <div
+                    class="detail-status healthy"
+                    id="rackStatus">
+
+                    Healthy
+
+                </div>
+
+
+                <div class="detail-grid">
+
+
+                    <div class="detail-box">
+
+                        <span>
+                            CAPACITY
+                        </span>
+
+                        <strong id="rackCapacity">
+                            82%
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <span>
+                            ITEMS
+                        </span>
+
+                        <strong id="rackItems">
+                            148
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <span>
+                            AVAILABLE
+                        </span>
+
+                        <strong id="rackAvailable">
+                            124
+                        </strong>
+
+                    </div>
+
+
+                    <div class="detail-box">
+
+                        <span>
+                            STATUS
+                        </span>
+
+                        <strong>
+                            LIVE
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- AI -->
+
+            <div class="panel ai-panel">
+
+
+                <div class="ai-title">
+
+                    <div class="ai-icon">
+                        🤖
+                    </div>
+
+                    <strong>
+                        AI Warehouse Insight
+                    </strong>
+
+                </div>
+
+
+                <p>
+
+                    Rack R-04 and R-09 are showing
+                    critical inventory levels.
+                    AI recommends replenishment
+                    within the next 48 hours.
+
+                </p>
+
+
+            </div>
+
+
+        </aside>
+
+
+    </div>
+
+
+</main>
+
+
+<script>
+
+    /* =========================================================
+       3D VIEW CONTROLS
+    ========================================================== */
+
+    let scale = 0.88;
+
+    let rotationX = 58;
+
+    let rotationZ = -30;
+
+
+    function updateView() {
+
+        const warehouse =
+            document.getElementById("warehouse");
+
+        warehouse.style.transform =
+            `rotateX(${rotationX}deg)
+             rotateZ(${rotationZ}deg)`;
+
+    }
+
+
+    function zoomIn() {
+
+        scale += 0.08;
+
+        if (scale > 1.3) {
+            scale = 1.3;
+        }
+
+        document.getElementById("scene").style.transform =
+            `translate(-50%, -45%) scale(${scale})`;
+
+    }
+
+
+    function zoomOut() {
+
+        scale -= 0.08;
+
+        if (scale < 0.45) {
+            scale = 0.45;
+        }
+
+        document.getElementById("scene").style.transform =
+            `translate(-50%, -45%) scale(${scale})`;
+
+    }
+
+
+    function resetView() {
+
+        scale = 0.88;
+
+        rotationX = 58;
+
+        rotationZ = -30;
+
+        document.getElementById("scene").style.transform =
+            `translate(-50%, -45%) scale(${scale})`;
+
+        updateView();
+
+    }
+
+
+    /* =========================================================
+       RACK SELECTION
+    ========================================================== */
+
+    function selectRack(
+        number,
+        status,
+        capacity,
+        items,
+        available
+    ) {
+
+        const detail =
+            document.getElementById("rackDetail");
+
+        detail.classList.add("show");
+
+
+        document.getElementById("rackNumber")
+            .textContent =
+            `Rack R-${String(number).padStart(2, "0")}`;
+
+
+        document.getElementById("rackStatus")
+            .textContent =
+            status;
+
+
+        document.getElementById("rackCapacity")
+            .textContent =
+            capacity;
+
+
+        document.getElementById("rackItems")
+            .textContent =
+            items;
+
+
+        document.getElementById("rackAvailable")
+            .textContent =
+            available;
+
+
+        const statusElement =
+            document.getElementById("rackStatus");
+
+
+        statusElement.className =
+            "detail-status";
+
+
+        if (status === "Healthy") {
+
+            statusElement.classList.add("healthy");
+
+        }
+
+        else if (status === "Warning") {
+
+            statusElement.classList.add("warning");
+
+        }
+
+        else {
+
+            statusElement.classList.add("critical");
+
+        }
+
+    }
+
+
+    /* =========================================================
+       KEYBOARD CONTROLS
+    ========================================================== */
+
+    document.addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "+" || event.key === "=") {
+
+                zoomIn();
+
+            }
+
+            if (event.key === "-") {
+
+                zoomOut();
+
+            }
+
+            if (event.key === "0") {
+
+                resetView();
+
+            }
+
+        }
+    );
+
+
+    /* =========================================================
+       INITIALIZE
+    ========================================================== */
+
+    console.log(
+        "SmartWarehouse AI - 3D Warehouse loaded."
+    );
+
+</script>
+
+
+</body>
+
+</html>

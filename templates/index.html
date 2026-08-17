@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartWarehouse AI | Dashboard</title>
+
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        :root {
+
+            --bg: #07111f;
+
+            --sidebar: #091524;
+
+            --panel: #0f1b2d;
+
+            --panel-light: #16243a;
+
+            --border: #24364f;
+
+            --text: #e5eefc;
+
+            --muted: #8293ad;
+
+            --blue: #3b82f6;
+
+            --cyan: #06b6d4;
+
+            --green: #22c55e;
+
+            --yellow: #f59e0b;
+
+            --red: #ef4444;
+
+            --purple: #8b5cf6;
+
+        }
+
+
+        body {
+
+            font-family:
+                Inter,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            background:
+                radial-gradient(
+                    circle at top right,
+                    #132747 0%,
+                    #07111f 45%,
+                    #050b14 100%
+                );
+
+            color: var(--text);
+
+            min-height: 100vh;
+
+        }
+
+
+        /* =====================================================
+           LAYOUT
+        ====================================================== */
+
+        .app {
+
+            display: flex;
+
+            min-height: 100vh;
+
+        }
+
+
+        /* =====================================================
+           SIDEBAR
+        ====================================================== */
+
+        .sidebar {
+
+            width: 235px;
+
+            background:
+                rgba(9, 21, 36, .95);
+
+            border-right:
+                1px solid var(--border);
+
+            padding: 20px 14px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            position: fixed;
+
+            left: 0;
+
+            top: 0;
+
+            bottom: 0;
+
+            z-index: 100;
+
+        }
+
+
+        .brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            padding:
+                4px 8px 25px;
+
+        }
+
+
+        .brand-icon {
+
+            width: 40px;
+
+            height: 40px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+
+            font-size: 20px;
+
+        }
+
+
+        .brand h2 {
+
+            font-size: 16px;
+
+        }
+
+
+        .brand h2 span {
+
+            color: #60a5fa;
+
+        }
+
+
+        .brand small {
+
+            display: block;
+
+            color: var(--muted);
+
+            font-size: 8px;
+
+            letter-spacing: 1px;
+
+            margin-top: 3px;
+
+        }
+
+
+        .nav-title {
+
+            color: #64748b;
+
+            font-size: 8px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.3px;
+
+            padding:
+                0 10px 8px;
+
+        }
+
+
+        .nav {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 4px;
+
+        }
+
+
+        .nav-item {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            padding: 11px 12px;
+
+            color: #94a3b8;
+
+            text-decoration: none;
+
+            border-radius: 8px;
+
+            font-size: 11px;
+
+            transition: .2s;
+
+        }
+
+
+        .nav-item:hover {
+
+            background:
+                rgba(59,130,246,.09);
+
+            color: white;
+
+        }
+
+
+        .nav-item.active {
+
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(59,130,246,.18),
+                    rgba(59,130,246,.04)
+                );
+
+            color: #60a5fa;
+
+            border-left:
+                3px solid var(--blue);
+
+        }
+
+
+        .nav-icon {
+
+            width: 20px;
+
+            text-align: center;
+
+            font-size: 15px;
+
+        }
+
+
+        .sidebar-bottom {
+
+            margin-top: auto;
+
+            padding-top: 15px;
+
+            border-top:
+                1px solid var(--border);
+
+        }
+
+
+        .system-status {
+
+            padding: 11px;
+
+            border-radius: 9px;
+
+            background:
+                rgba(34,197,94,.05);
+
+            border:
+                1px solid rgba(34,197,94,.13);
+
+        }
+
+
+        .system-status-title {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            color: #86efac;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+        }
+
+
+        .status-dot {
+
+            width: 7px;
+
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: var(--green);
+
+            box-shadow:
+                0 0 8px var(--green);
+
+        }
+
+
+        .system-status p {
+
+            color: #64748b;
+
+            font-size: 8px;
+
+            margin-top: 5px;
+
+        }
+
+
+        /* =====================================================
+           MAIN CONTENT
+        ====================================================== */
+
+        .main {
+
+            margin-left: 235px;
+
+            width: calc(100% - 235px);
+
+            min-height: 100vh;
+
+            padding: 24px;
+
+        }
+
+
+        /* =====================================================
+           TOPBAR
+        ====================================================== */
+
+        .topbar {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .welcome h1 {
+
+            font-size: 23px;
+
+            font-weight: 700;
+
+        }
+
+
+        .welcome p {
+
+            color: var(--muted);
+
+            font-size: 10px;
+
+            margin-top: 5px;
+
+        }
+
+
+        .top-actions {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+        }
+
+
+        .live {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 8px 12px;
+
+            border-radius: 20px;
+
+            background:
+                rgba(34,197,94,.07);
+
+            border:
+                1px solid rgba(34,197,94,.15);
+
+            color: #86efac;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+        }
+
+
+        .user {
+
+            width: 34px;
+
+            height: 34px;
+
+            border-radius: 50%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+
+            font-size: 13px;
+
+        }
+
+
+        /* =====================================================
+           QUICK ACTION
+        ====================================================== */
+
+        .hero {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 22px;
+
+            border-radius: 14px;
+
+            background:
+                linear-gradient(
+                    120deg,
+                    rgba(37,99,235,.17),
+                    rgba(124,58,237,.10),
+                    rgba(6,182,212,.05)
+                );
+
+            border:
+                1px solid rgba(59,130,246,.18);
+
+            margin-bottom: 18px;
+
+        }
+
+
+        .hero-text h2 {
+
+            font-size: 17px;
+
+        }
+
+
+        .hero-text p {
+
+            color: var(--muted);
+
+            font-size: 10px;
+
+            margin-top: 5px;
+
+        }
+
+
+        .warehouse-btn {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            text-decoration: none;
+
+            color: white;
+
+            padding: 11px 15px;
+
+            border-radius: 8px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #2563eb,
+                    #7c3aed
+                );
+
+            font-size: 10px;
+
+            font-weight: 700;
+
+            box-shadow:
+                0 7px 20px rgba(37,99,235,.2);
+
+        }
+
+
+        .warehouse-btn:hover {
+
+            transform: translateY(-1px);
+
+        }
+
+
+        /* =====================================================
+           STATS
+        ====================================================== */
+
+        .stats {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 12px;
+
+            margin-bottom: 18px;
+
+        }
+
+
+        .stat-card {
+
+            background:
+                rgba(15,27,45,.88);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 11px;
+
+            padding: 16px;
+
+            position: relative;
+
+            overflow: hidden;
+
+        }
+
+
+        .stat-card::after {
+
+            content: "";
+
+            position: absolute;
+
+            width: 65px;
+
+            height: 65px;
+
+            border-radius: 50%;
+
+            right: -25px;
+
+            top: -25px;
+
+            background:
+                rgba(59,130,246,.06);
+
+        }
+
+
+        .stat-icon {
+
+            width: 32px;
+
+            height: 32px;
+
+            border-radius: 8px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            background:
+                rgba(59,130,246,.1);
+
+            margin-bottom: 11px;
+
+        }
+
+
+        .stat-label {
+
+            color: var(--muted);
+
+            font-size: 9px;
+
+        }
+
+
+        .stat-value {
+
+            font-size: 22px;
+
+            font-weight: 700;
+
+            margin-top: 4px;
+
+        }
+
+
+        .stat-change {
+
+            font-size: 8px;
+
+            color: #4ade80;
+
+            margin-top: 5px;
+
+        }
+
+
+        .stat-change.warning {
+
+            color: #fbbf24;
+
+        }
+
+
+        /* =====================================================
+           GRID
+        ====================================================== */
+
+        .content-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                1.5fr
+                1fr;
+
+            gap: 14px;
+
+        }
+
+
+        .card {
+
+            background:
+                rgba(15,27,45,.88);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 11px;
+
+            padding: 17px;
+
+        }
+
+
+        .card-header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 15px;
+
+        }
+
+
+        .card-header h3 {
+
+            font-size: 12px;
+
+        }
+
+
+        .card-header span {
+
+            color: var(--muted);
+
+            font-size: 8px;
+
+        }
+
+
+        /* =====================================================
+           WAREHOUSE PREVIEW
+        ====================================================== */
+
+        .warehouse-preview {
+
+            height: 230px;
+
+            border-radius: 9px;
+
+            overflow: hidden;
+
+            position: relative;
+
+            background:
+                radial-gradient(
+                    circle at center,
+                    #122b47,
+                    #07111f
+                );
+
+        }
+
+
+        .warehouse-floor {
+
+            position: absolute;
+
+            width: 70%;
+
+            height: 65%;
+
+            left: 15%;
+
+            top: 20%;
+
+            transform:
+                perspective(500px)
+                rotateX(55deg)
+                rotateZ(-25deg);
+
+            background:
+
+                linear-gradient(
+                    90deg,
+                    rgba(59,130,246,.12) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    rgba(59,130,246,.12) 1px,
+                    transparent 1px
+                ),
+
+                #10233a;
+
+            background-size: 25px 25px;
+
+            border:
+                1px solid #31516f;
+
+        }
+
+
+        .rack-mini {
+
+            position: absolute;
+
+            width: 35px;
+
+            height: 60px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #475569 4px,
+                    transparent 4px,
+                    transparent 31px,
+                    #475569 31px
+                );
+
+            border-bottom:
+                4px solid #64748b;
+
+        }
+
+
+        .r1 { left: 28%; top: 27%; }
+        .r2 { left: 39%; top: 27%; }
+        .r3 { left: 50%; top: 27%; }
+        .r4 { left: 61%; top: 27%; }
+
+        .r5 { left: 28%; top: 50%; }
+        .r6 { left: 39%; top: 50%; }
+        .r7 { left: 50%; top: 50%; }
+        .r8 { left: 61%; top: 50%; }
+
+
+        .preview-label {
+
+            position: absolute;
+
+            bottom: 10px;
+
+            left: 12px;
+
+            color: #94a3b8;
+
+            font-size: 8px;
+
+        }
+
+
+        /* =====================================================
+           ALERTS
+        ====================================================== */
+
+        .alert {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            padding: 10px;
+
+            border-radius: 8px;
+
+            margin-bottom: 8px;
+
+            background:
+                rgba(255,255,255,.025);
+
+            border:
+                1px solid rgba(255,255,255,.05);
+
+        }
+
+
+        .alert-icon {
+
+            width: 30px;
+
+            height: 30px;
+
+            border-radius: 7px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+
+        .alert-icon.red {
+
+            background:
+                rgba(239,68,68,.1);
+
+        }
+
+
+        .alert-icon.yellow {
+
+            background:
+                rgba(245,158,11,.1);
+
+        }
+
+
+        .alert-text {
+
+            flex: 1;
+
+        }
+
+
+        .alert-text strong {
+
+            display: block;
+
+            font-size: 9px;
+
+        }
+
+
+        .alert-text span {
+
+            color: var(--muted);
+
+            font-size: 8px;
+
+        }
+
+
+        .alert-count {
+
+            color: #f87171;
+
+            font-size: 9px;
+
+            font-weight: 700;
+
+        }
+
+
+        /* =====================================================
+           AI CARD
+        ====================================================== */
+
+        .ai-card {
+
+            margin-top: 14px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(124,58,237,.11),
+                    rgba(37,99,235,.06)
+                );
+
+            border:
+                1px solid rgba(139,92,246,.18);
+
+        }
+
+
+        .ai-header {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 9px;
+
+            margin-bottom: 10px;
+
+        }
+
+
+        .ai-icon {
+
+            width: 30px;
+
+            height: 30px;
+
+            border-radius: 7px;
+
+            background:
+                rgba(139,92,246,.14);
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+
+        .ai-header strong {
+
+            font-size: 10px;
+
+        }
+
+
+        .ai-card p {
+
+            color: #a5b4fc;
+
+            font-size: 9px;
+
+            line-height: 1.6;
+
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ====================================================== */
+
+        @media (max-width: 1000px) {
+
+            .stats {
+
+                grid-template-columns:
+                    repeat(2, 1fr);
+
+            }
+
+            .content-grid {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+
+        @media (max-width: 700px) {
+
+            .sidebar {
+
+                width: 65px;
+
+            }
+
+            .brand div:not(.brand-icon),
+            .nav-title,
+            .nav-item span:not(.nav-icon),
+            .sidebar-bottom {
+
+                display: none;
+
+            }
+
+            .main {
+
+                margin-left: 65px;
+
+                width:
+                    calc(100% - 65px);
+
+                padding: 15px;
+
+            }
+
+            .hero {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 15px;
+
+            }
+
+        }
+
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+
+        <div class="brand">
+
+            <div class="brand-icon">
+                🏭
+            </div>
+
+            <div>
+
+                <h2>
+                    Smart<span>Warehouse</span>
+                </h2>
+
+                <small>
+                    AI MANAGEMENT SYSTEM
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="nav-title">
+            MAIN MENU
+        </div>
+
+
+        <nav class="nav">
+
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="nav-item active">
+
+                <span class="nav-icon">
+                    📊
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('inventory') }}"
+                class="nav-item">
+
+                <span class="nav-icon">
+                    📦
+                </span>
+
+                <span>
+                    Inventory
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('orders') }}"
+                class="nav-item">
+
+                <span class="nav-icon">
+                    🚚
+                </span>
+
+                <span>
+                    Orders
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('warehouse3d') }}"
+                class="nav-item">
+
+                <span class="nav-icon">
+                    🏭
+                </span>
+
+                <span>
+                    3D Warehouse
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('ai') }}"
+                class="nav-item">
+
+                <span class="nav-icon">
+                    🤖
+                </span>
+
+                <span>
+                    AI Decision Center
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('analytics') }}"
+                class="nav-item">
+
+                <span class="nav-icon">
+                    📈
+                </span>
+
+                <span>
+                    Analytics
+                </span>
+
+            </a>
+
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+
+            <div class="system-status">
+
+                <div class="system-status-title">
+
+                    <span class="status-dot"></span>
+
+                    SYSTEM ONLINE
+
+                </div>
+
+                <p>
+                    AI services and warehouse
+                    monitoring are operational.
+                </p>
+
+            </div>
+
+
+        </div>
+
+
+    </aside>
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <div class="topbar">
+
+
+            <div class="welcome">
+
+                <h1>
+                    Warehouse Dashboard
+                </h1>
+
+                <p>
+                    Real-time overview of your
+                    smart warehouse operations.
+                </p>
+
+            </div>
+
+
+            <div class="top-actions">
+
+                <div class="live">
+
+                    <span class="status-dot"></span>
+
+                    LIVE DATA
+
+                </div>
+
+
+                <div class="user">
+                    👤
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+
+            <div class="hero-text">
+
+                <h2>
+                    🏭 Explore Your Warehouse
+                </h2>
+
+                <p>
+                    View storage zones, racks,
+                    inventory levels and alerts
+                    in an interactive 3D environment.
+                </p>
+
+            </div>
+
+
+            <a
+                href="{{ url_for('warehouse3d') }}"
+                class="warehouse-btn">
+
+                🏭 Open 3D Warehouse
+
+                <span>
+                    →
+                </span>
+
+            </a>
+
+
+        </section>
+
+
+        <!-- STATS -->
+
+        <section class="stats">
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    📦
+                </div>
+
+                <div class="stat-label">
+                    Total Products
+                </div>
+
+                <div class="stat-value">
+                    {{ stats.total_products }}
+                </div>
+
+                <div class="stat-change">
+                    ↑ 8.4% this month
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div
+                    class="stat-icon"
+                    style="background:rgba(239,68,68,.1);">
+
+                    ⚠️
+
+                </div>
+
+                <div class="stat-label">
+                    Low Stock Items
+                </div>
+
+                <div
+                    class="stat-value"
+                    style="color:#f87171;">
+
+                    {{ stats.low_stock }}
+
+                </div>
+
+                <div class="stat-change warning">
+                    Requires attention
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div
+                    class="stat-icon"
+                    style="background:rgba(34,197,94,.1);">
+
+                    🚚
+
+                </div>
+
+                <div class="stat-label">
+                    Total Orders
+                </div>
+
+                <div class="stat-value">
+                    {{ stats.total_orders }}
+                </div>
+
+                <div class="stat-change">
+                    ↑ 12.2% this month
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div
+                    class="stat-icon"
+                    style="background:rgba(139,92,246,.1);">
+
+                    🏢
+
+                </div>
+
+                <div class="stat-label">
+                    Warehouse Capacity
+                </div>
+
+                <div class="stat-value">
+                    {{ stats.warehouse_capacity }}%
+                </div>
+
+                <div class="stat-change">
+                    Optimal range
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- CONTENT -->
+
+        <section class="content-grid">
+
+
+            <!-- WAREHOUSE -->
+
+            <div class="card">
+
+
+                <div class="card-header">
+
+                    <h3>
+                        Warehouse Overview
+                    </h3>
+
+                    <span>
+                        LIVE
+                    </span>
+
+                </div>
+
+
+                <div class="warehouse-preview">
+
+
+                    <div
+                        class="warehouse-floor">
+
+                    </div>
+
+
+                    <div class="rack-mini r1"></div>
+                    <div class="rack-mini r2"></div>
+                    <div class="rack-mini r3"></div>
+                    <div class="rack-mini r4"></div>
+
+                    <div class="rack-mini r5"></div>
+                    <div class="rack-mini r6"></div>
+                    <div class="rack-mini r7"></div>
+                    <div class="rack-mini r8"></div>
+
+
+                    <div class="preview-label">
+
+                        {{ stats.rack_count }} storage racks •
+                        {{ stats.zone_count }} warehouse zones •
+                        {{ stats.warehouse_capacity }}% capacity
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- ALERTS -->
+
+            <div class="card">
+
+
+                <div class="card-header">
+
+                    <h3>
+                        Inventory Alerts
+                    </h3>
+
+                    <span>
+                        {{ stats.low_stock }} active
+                    </span>
+
+                </div>
+
+
+                {% if stats.alerts %}
+
+                    {% for alert in stats.alerts %}
+
+                    <div class="alert">
+
+                        <div class="alert-icon {{ 'red' if alert.quantity <= 5 else 'yellow' }}">
+                            {{ '🔴' if alert.quantity <= 5 else '🟡' }}
+                        </div>
+
+                        <div class="alert-text">
+
+                            <strong>
+                                {{ 'Critical Stock' if alert.quantity <= 5 else 'Low Stock' }}
+                            </strong>
+
+                            <span>
+                                {{ alert.name }}
+                            </span>
+
+                        </div>
+
+                        <div class="alert-count"
+                             style="color:{{ '#f87171' if alert.quantity <= 5 else '#fbbf24' }};">
+
+                            {{ alert.quantity }}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="alert">
+
+                        <div class="alert-icon"
+                             style="background:rgba(34,197,94,.1);">
+                            🟢
+                        </div>
+
+                        <div class="alert-text">
+
+                            <strong>
+                                Inventory Healthy
+                            </strong>
+
+                            <span>
+                                No products need immediate attention.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- AI -->
+
+                <div class="ai-card card">
+
+
+                    <div class="ai-header">
+
+                        <div class="ai-icon">
+                            🤖
+                        </div>
+
+                        <strong>
+                            AI Recommendation
+                        </strong>
+
+                    </div>
+
+
+                    <p>
+
+                        Based on current inventory movement, {{ stats.low_stock }} product(s) are currently at or below their reorder level. Open the AI Decision Center for detailed recommendations.
+
+                    </p>
+
+
+                </div>
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+</div>
+
+
+<script>
+
+
+    /* =========================================================
+       SIMPLE DASHBOARD INTERACTIONS
+    ========================================================== */
+
+
+    console.log(
+        "SmartWarehouse AI Dashboard loaded."
+    );
+
+
+</script>
+
+
+</body>
+
+</html>
