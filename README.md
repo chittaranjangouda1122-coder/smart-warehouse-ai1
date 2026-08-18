@@ -56,7 +56,7 @@ gunicorn app:app
 ## Project structure
 
 ```text
-smart-warehouse-ai/
+smart-warehouse-ai1/
 ├── app.py
 ├── database.db
 ├── requirements.txt
